@@ -6,6 +6,14 @@ For each member: what they paid, minus their shares, plus payments they sent,
 minus payments they received. Positive means they get money back, negative means
 they owe (`src/lib/calculations/balances.ts`). Nothing is stored.
 
+## Balance explainer
+
+Clicking a member's row in Balances expands it. It lists, by date, each expense
+they paid or shared (amount paid, their share and the net) and each payment they
+sent or received. The lines add up to the balance shown
+(`src/lib/calculations/balance-explanation.ts`). A member with no activity has a
+plain row that does not expand.
+
 ## Suggested payments
 
 `simplifySettlements` matches the largest debtor with the largest creditor until
@@ -25,7 +33,7 @@ payments.
 
 ## Code
 
-`src/lib/actions/settlements.ts`, `src/components/settlements/`,
+`src/lib/calculations/balance-explanation.ts`, `src/lib/actions/settlements.ts`, `src/components/settlements/`,
 `src/components/groups/balance-list.tsx`. Table: `settlement_payments`.
 Migration 03, redefined in 11.
 

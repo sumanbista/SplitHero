@@ -3,6 +3,7 @@
 Grouped by date merged. Numbers are pull requests.
 
 ## 2027-01-01
+- Each balance row now expands to show the expenses and payments behind it (#29).
 - Added `docs/` and corrected the README. Added `CLAUDE.md` and a pull request
   template so docs are updated with each change.
 
