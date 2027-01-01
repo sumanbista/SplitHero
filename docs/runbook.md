@@ -44,7 +44,8 @@ app. The repository has no CI workflow, so run `npm run verify` before merging.
 
 ## When something fails
 
-- **`npm ci` reports the lock file is out of sync:** known; use `npm install`.
+- **`npm ci` reports the lock file is out of sync:** run
+  `npm install --package-lock-only` and commit `package-lock.json`.
 - **`npm test` fails with `ERR_UNKNOWN_FILE_EXTENSION`:** Node is older than 22.18.
 - **"Unable to verify the action rate limit" or actions always fail:** check the
   service-role key and that migration 08 is applied.
