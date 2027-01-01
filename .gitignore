@@ -41,7 +41,13 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-#docs
-docs/
+# docs: the project pages below are tracked. Anything else in docs/ stays local.
+docs/*
+!docs/README.md
+!docs/architecture.md
+!docs/decisions.md
+!docs/changelog.md
+!docs/runbook.md
+!docs/features/
 agents.md
 production-check.md
