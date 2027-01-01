@@ -58,11 +58,8 @@ them in the same pull request as the code they describe.
 ### 1. Install dependencies
 
 ```bash
-npm install
+npm ci
 ```
-
-`npm ci` currently fails because `package-lock.json` is out of sync with
-`package.json` (missing `@emnapi` entries).
 
 ### 2. Configure the environment
 
