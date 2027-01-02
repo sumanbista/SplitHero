@@ -59,7 +59,10 @@ export function AmountField({ id, value, error, onChange }: AmountFieldProps) {
             : `= ${formatCurrencyFromCents(cents)}`}
         </p>
       ) : null}
-      <div className="hidden gap-1.5 group-focus-within/amount:flex">
+      <FieldError>{error}</FieldError>
+      {/* Hidden but still taking up space: if the row collapsed on blur, the
+          dialog would move under the pointer and swallow the next click. */}
+      <div className="invisible flex gap-1.5 group-focus-within/amount:visible">
         {operators.map(({ symbol, label }) => (
           <Button
             key={symbol}
@@ -79,7 +82,6 @@ export function AmountField({ id, value, error, onChange }: AmountFieldProps) {
           </Button>
         ))}
       </div>
-      <FieldError>{error}</FieldError>
     </Field>
   );
 }
