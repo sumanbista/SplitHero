@@ -3,7 +3,7 @@
 Grouped by date merged. Numbers are pull requests.
 
 ## 2027-01-02
-- Group owners can cancel a pending invitation. Needs migration 17.
+- Group owners can cancel a pending invitation. Needs migration 17 (#34).
 
 ## 2027-01-01
 - Fixed `package-lock.json` so `npm ci` works (#31).
