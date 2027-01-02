@@ -23,6 +23,7 @@ them in the same pull request as the code they describe.
 - Record expenses with a payer, participants, date, and optional notes
 - Enter expenses quickly: add several in a row, type sums as amounts, copy an expense, reuse earlier names, and pick up unsaved drafts
 - Split expenses equally, by exact amounts, or by percentage, with deterministic remainder-cent handling
+- Save a default split per group, equal or by percentage, that new expenses start from
 - Edit and delete expenses, with a warning about the effect on balances and recorded payments
 - See recent group activity: who added, changed, or removed what
 - Calculate each member’s current balance using integer cents

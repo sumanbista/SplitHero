@@ -53,7 +53,7 @@ cross-group references, writes to archived groups and edits to the activity log.
 
 | Table | Holds |
 | --- | --- |
-| `groups` | Name, description, share token, access mode, owner, archive time |
+| `groups` | Name, description, share token, access mode, owner, archive time, default split |
 | `members` | People who share costs; optionally linked to an account |
 | `expenses`, `expense_participants` | Expenses and each person's share |
 | `settlement_payments` | Recorded paybacks |

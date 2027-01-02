@@ -570,6 +570,7 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
                 <AddExpenseDialog
                   shareToken={shareToken}
                   members={activeMembers}
+                  initialValues={defaultSplit ?? undefined}
                   nameSuggestions={getExpenseNameSuggestions(
                     expenses.map((expense) => expense.title),
                   )}
