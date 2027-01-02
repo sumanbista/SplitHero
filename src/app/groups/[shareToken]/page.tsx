@@ -11,6 +11,7 @@ import {
   Mail,
   ReceiptText,
   Scale,
+  Split,
   Settings2,
   Users,
   Activity as ActivityIcon,
@@ -38,6 +39,7 @@ import {
 import { GroupActivityList } from "@/components/groups/group-activity-list";
 import { GroupAccessDenied } from "@/components/groups/group-access-denied";
 import { GroupAccessSettings } from "@/components/groups/group-access-settings";
+import { DefaultSplitSettings } from "@/components/groups/default-split-settings";
 import { GroupDetailsSettings } from "@/components/groups/group-details-settings";
 import { GroupLifecycleSettings } from "@/components/groups/group-lifecycle-settings";
 import { ShareGroupButton } from "@/components/groups/share-group-button";
@@ -61,9 +63,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { calculateMemberBalances } from "@/lib/calculations/balances";
+import { resolveDefaultSplit } from "@/lib/calculations/default-split";
 import { simplifySettlements } from "@/lib/calculations/settlements";
 import { getExpenseNameSuggestions } from "@/lib/expenses/name-suggestions";
 import { getGroupAccess } from "@/lib/groups/access";
+import { getSavedDefaultSplit } from "@/lib/groups/default-split";
 import {
   formatGroupActivityEvent,
   type GroupActivityEventType,
@@ -232,6 +236,13 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
   const activeMembers = displayedMembers.filter((member) => member.is_active);
   const memberNames = new Map(
     displayedMembers.map((member) => [member.id, member.name]),
+  );
+  const savedDefaultSplit = permissions.canContribute
+    ? await getSavedDefaultSplit(group.id)
+    : undefined;
+  const defaultSplit = resolveDefaultSplit(
+    savedDefaultSplit,
+    activeMembers.map((member) => member.id),
   );
 
   const pendingInvitations = invitationRows.map((invitation) => ({
@@ -455,6 +466,23 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
           shareToken={shareToken}
           groupName={group.name}
           isArchived={isArchived}
+        />
+      ),
+    });
+  }
+
+  if (savedDefaultSplit !== undefined) {
+    groupSettingsItems.push({
+      id: "default-split",
+      title: "Default split",
+      description: "Choose how new expenses are split.",
+      icon: <Split aria-hidden="true" />,
+      content: (
+        <DefaultSplitSettings
+          shareToken={shareToken}
+          members={activeMembers.map(({ id, name }) => ({ id, name }))}
+          defaultSplit={defaultSplit}
+          hasSavedSplit={savedDefaultSplit !== null}
         />
       ),
     });
