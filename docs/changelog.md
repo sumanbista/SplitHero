@@ -2,6 +2,10 @@
 
 Grouped by date merged. Numbers are pull requests.
 
+## 2027-01-02
+- Faster expense entry: "Save and add another", sums in the amount field, saved
+  drafts, copying an expense and suggestions from earlier names (#PR).
+
 ## 2027-01-01
 - Fixed `package-lock.json` so `npm ci` works (#31).
 - Added `docs/` and corrected the README. Added `CLAUDE.md` and a pull request

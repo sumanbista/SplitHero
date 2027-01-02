@@ -3,6 +3,12 @@
 Entries before 2027 were reconstructed from the code, its comments and Git
 history. Where the reason was not written down, none is given.
 
+## 2027-01-02: Drafts and name suggestions need no database change
+
+A draft is kept in the browser, so it works for guests and never reaches the
+server. Name suggestions come from the expenses the group already has, so there
+is no list to manage. Cost: a draft does not follow someone to another device.
+
 ## 2027-01-01: Track the project pages in `docs/`
 
 `docs/` was ignored from the first commit; the reason is not recorded. The listed

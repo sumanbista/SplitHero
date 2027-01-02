@@ -21,6 +21,7 @@ them in the same pull request as the code they describe.
 - Edit a group's name and description, archive and restore it, or permanently delete it (signed-in owner)
 - Review member-specific balances, expense totals, and payment summaries
 - Record expenses with a payer, participants, date, and optional notes
+- Enter expenses quickly: add several in a row, type sums as amounts, copy an expense, reuse earlier names, and pick up unsaved drafts
 - Split expenses equally, by exact amounts, or by percentage, with deterministic remainder-cent handling
 - Edit and delete expenses, with a warning about the effect on balances and recorded payments
 - See recent group activity: who added, changed, or removed what
