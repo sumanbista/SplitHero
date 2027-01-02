@@ -17,6 +17,11 @@ record payments and manage members.
 Four tabs: Overview (totals, suggested payments, balances, members, settings),
 Expenses, Activity and Payments.
 
+## Settings for everyone who can add expenses
+
+- **Default split:** what new expenses start from. See
+  [expenses](expenses.md#default-split).
+
 ## Owner settings
 
 Only the signed-in owner can change these:
@@ -31,7 +36,7 @@ Only the signed-in owner can change these:
 ## Code
 
 `src/lib/actions/groups.ts`, `src/app/groups/[shareToken]/page.tsx`,
-`src/components/groups/`. Tables: `groups`. Migrations 01, 05, 07, 13.
+`src/components/groups/`. Tables: `groups`. Migrations 01, 05, 07, 13, 15.
 
 ## Known gaps
 

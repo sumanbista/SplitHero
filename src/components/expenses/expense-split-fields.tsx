@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/toggle-group";
 import { calculateEqualShares } from "@/lib/calculations/equal-split";
 import {
+  expenseSplitModes,
   parseCurrencyToCents,
   parsePercentageToBasisPoints,
   type ExpenseSplitMode,
@@ -33,6 +34,7 @@ type ExpenseSplitFieldsProps = {
   error?: string;
   idPrefix: string;
   members: Member[];
+  modes?: readonly ExpenseSplitMode[];
   participantIds: string[];
   participantValues: Record<string, string>;
   splitMode: ExpenseSplitMode;
@@ -41,6 +43,12 @@ type ExpenseSplitFieldsProps = {
     participantValues: Record<string, string>,
   ) => void;
   onSplitModeChange: (splitMode: ExpenseSplitMode) => void;
+};
+
+const splitModeLabels: Record<ExpenseSplitMode, string> = {
+  equal: "Equal",
+  exact: "Exact amounts",
+  percentage: "Percentage",
 };
 
 export function getSuggestedParticipantValues(
@@ -122,6 +130,7 @@ export function ExpenseSplitFields({
   error,
   idPrefix,
   members,
+  modes = expenseSplitModes,
   participantIds,
   participantValues,
   splitMode,
@@ -177,15 +186,16 @@ export function ExpenseSplitFields({
         className="w-full"
         aria-label="Split mode"
       >
-        <ToggleGroupItem type="button" value="equal" className="flex-1">
-          Equal
-        </ToggleGroupItem>
-        <ToggleGroupItem type="button" value="exact" className="flex-1">
-          Exact amounts
-        </ToggleGroupItem>
-        <ToggleGroupItem type="button" value="percentage" className="flex-1">
-          Percentage
-        </ToggleGroupItem>
+        {modes.map((mode) => (
+          <ToggleGroupItem
+            key={mode}
+            type="button"
+            value={mode}
+            className="flex-1"
+          >
+            {splitModeLabels[mode]}
+          </ToggleGroupItem>
+        ))}
       </ToggleGroup>
       <FieldDescription>
         {getAssignmentDescription(
