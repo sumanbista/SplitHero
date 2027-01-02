@@ -32,6 +32,7 @@ them in the same pull request as the code they describe.
 - Optional email/password accounts with persistent Supabase Auth sessions
 - Account-owned groups created while signed in and listed on the dashboard
 - Secure invitations with expiring, single-lifecycle tokens and replay-safe acceptance
+- Cancel a pending invitation, which disables its link (group owner)
 - Private groups with server-enforced owner, member, and viewer permissions
 - Database-backed rate limits and minimal security audit events for sensitive actions
 
@@ -119,8 +120,8 @@ Open [http://localhost:3000](http://localhost:3000).
   shared link".
 - Every group uses US dollars.
 - The app does not send invitation emails; the owner copies the link.
-- There is no way to revoke an invitation or remove someone's account access once
-  they have accepted.
+- There is no way to remove someone's account access once they have accepted an
+  invitation.
 - Settlement payments cannot be edited or deleted through the UI.
 - Receipt uploads, notifications, recurring expenses, and payment-provider integrations are not included.
 

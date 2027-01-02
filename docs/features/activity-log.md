@@ -6,7 +6,7 @@ The Activity tab shows the 50 most recent events in a group.
 
 Group created, renamed, description changed, access changed, archived, restored;
 member added, renamed, archived, restored, removed; expense added, edited,
-deleted; payment recorded; invitation sent, accepted, declined.
+deleted; payment recorded; invitation sent, accepted, declined, canceled.
 
 Edits list what changed, with old and new values for title, amount and payer.
 Saving an expense with no changes records nothing.
@@ -29,7 +29,7 @@ the group is permanently deleted.
 ## Code
 
 `src/lib/group-activity.ts` (wording), `src/components/groups/group-activity-list.tsx`.
-Table: `group_activity_events`. Migrations 11 to 14.
+Table: `group_activity_events`. Migrations 11 to 14 and 17.
 
 ## Known gaps
 

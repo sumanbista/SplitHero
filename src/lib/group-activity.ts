@@ -27,7 +27,8 @@ export type GroupActivityEventType =
   | "settlement.recorded"
   | "invitation.sent"
   | "invitation.accepted"
-  | "invitation.declined";
+  | "invitation.declined"
+  | "invitation.revoked";
 
 export type GroupActivityRow = {
   id: string;
@@ -184,6 +185,13 @@ export function formatGroupActivityEvent(
     case "invitation.declined":
       summary = `${actor} declined a group invitation.`;
       break;
+    case "invitation.revoked": {
+      const linkedMemberName = getString(metadata, "linkedMemberName");
+      summary = linkedMemberName
+        ? `${actor} canceled the invitation to connect with ${linkedMemberName}.`
+        : `${actor} canceled a pending invitation.`;
+      break;
+    }
     default: {
       const exhaustiveEvent: never = row.eventType;
       summary = `${actor} updated the group (${exhaustiveEvent}).`;

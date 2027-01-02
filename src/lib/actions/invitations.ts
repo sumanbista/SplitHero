@@ -316,3 +316,97 @@ export async function declineInvitation(formData: FormData) {
   revalidatePath("/dashboard");
   redirect("/dashboard?invitation=declined");
 }
+
+export type RevokeInvitationState = { formError?: string; revoked?: boolean };
+
+export async function revokeInvitation(
+  shareToken: string,
+  _previousState: RevokeInvitationState,
+  formData: FormData,
+): Promise<RevokeInvitationState> {
+  const idValidation = invitationIdSchema.safeParse(formData.get("invitationId"));
+
+  if (!idValidation.success || !memberGroupTokenSchema.safeParse(shareToken).success) {
+    return { formError: "This invitation is no longer available." };
+  }
+
+  const user = await getCurrentUser();
+  if (!user) {
+    return { formError: "Log in as the group owner to cancel an invitation." };
+  }
+
+  const failure = { formError: "We couldn’t cancel the invitation. Please try again." };
+
+  let access;
+  try {
+    access = await getGroupAccess(shareToken);
+  } catch {
+    return failure;
+  }
+
+  if (!access?.permissions.canInvite) {
+    await writeSecurityAuditEvent({
+      eventType: "invitation.revoke",
+      outcome: "denied",
+      actorUserId: user.id,
+      groupId: access?.group.id,
+    });
+    return { formError: "Only the group owner can cancel invitations." };
+  }
+
+  try {
+    await enforceRateLimit({
+      action: "invitation.revoke",
+      userId: user.id,
+      scope: access.group.id,
+    });
+  } catch (error) {
+    if (isRateLimitError(error)) {
+      await writeSecurityAuditEvent({
+        eventType: "invitation.revoke",
+        outcome: "rate_limited",
+        actorUserId: user.id,
+        groupId: access.group.id,
+      });
+      return { formError: getRateLimitMessage(error) };
+    }
+
+    return failure;
+  }
+
+  const supabase = createAdminClient();
+  const { data: result, error } = await supabase.rpc(
+    "revoke_group_invitation_with_activity",
+    {
+      p_group_id: access.group.id,
+      p_invitation_id: idValidation.data,
+      p_actor_user_id: user.id,
+    },
+  );
+
+  if (error) {
+    return failure;
+  }
+
+  if (result === "not_pending" || result === "missing") {
+    return {
+      formError: "This invitation was already answered or is no longer available. Refresh the page to see the latest.",
+    };
+  }
+
+  if (result !== "revoked") {
+    return failure;
+  }
+
+  await writeSecurityAuditEvent({
+    eventType: "invitation.revoke",
+    outcome: "allowed",
+    actorUserId: user.id,
+    groupId: access.group.id,
+  });
+
+  revalidatePath(`/groups/${shareToken}`);
+  revalidatePath("/dashboard");
+
+  return { revoked: true };
+}

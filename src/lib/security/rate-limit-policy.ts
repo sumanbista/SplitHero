@@ -15,6 +15,7 @@ export type SensitiveAction =
   | "invitation.create.group"
   | "invitation.create.user"
   | "invitation.decline"
+  | "invitation.revoke"
   | "member.create"
   | "member.update"
   | "settlement.create";
@@ -41,6 +42,7 @@ export const sensitiveActionPolicies: Record<SensitiveAction, RateLimitPolicy> =
   "invitation.create.group": { limit: 25, windowSeconds: 24 * 60 * 60 },
   "invitation.create.user": { limit: 10, windowSeconds: 60 * 60 },
   "invitation.decline": { limit: 20, windowSeconds: 60 * 60 },
+  "invitation.revoke": { limit: 30, windowSeconds: 60 * 60 },
   "member.create": { limit: 60, windowSeconds: 60 * 60 },
   "member.update": { limit: 120, windowSeconds: 60 * 60 },
   "settlement.create": { limit: 120, windowSeconds: 60 * 60 },
