@@ -1,8 +1,10 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { CheckCircle2, MoreHorizontal, Pencil, Trash2, TriangleAlert } from "lucide-react";
+import { CheckCircle2, Copy, MoreHorizontal, Pencil, Trash2, TriangleAlert } from "lucide-react";
 
+import { ExpenseFormDialog } from "@/components/expenses/add-expense-dialog";
+import { AmountField } from "@/components/expenses/amount-field";
 import {
   ExpenseSplitFields,
 } from "@/components/expenses/expense-split-fields";
@@ -52,6 +54,7 @@ import {
   parseCurrencyToCents,
   type ExpenseSplitMode,
 } from "@/lib/calculations/expense-split";
+import { resolveAmountInput } from "@/lib/expenses/amount-expression";
 
 type Member = {
   id: string;
@@ -62,6 +65,8 @@ type ExpenseActionsProps = {
   expense: ExpenseListItem;
   hasSettlementPayments: boolean;
   members: Member[];
+  /** Members who can be on a new expense, used when copying one. */
+  activeMembers: Member[];
   shareToken: string;
 };
 
@@ -136,7 +141,8 @@ function EditExpenseDialog({
   );
   const action = updateExpense.bind(null, shareToken);
   const [state, formAction, pending] = useActionState(action, initialUpdateState);
-  const currentAmountCents = parseCurrencyToCents(amount);
+  const resolvedAmount = resolveAmountInput(amount);
+  const currentAmountCents = parseCurrencyToCents(resolvedAmount);
   let currentShares: Array<{ memberId: string; shareCents: number }> | null =
     null;
 
@@ -210,23 +216,13 @@ function EditExpenseDialog({
               <FieldError>{state.fieldErrors?.title}</FieldError>
             </Field>
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field data-invalid={Boolean(state.fieldErrors?.amount)}>
-                <FieldLabel htmlFor={`expense-amount-${expense.id}`}>
-                  Amount
-                </FieldLabel>
-                <Input
-                  id={`expense-amount-${expense.id}`}
-                  name="amount"
-                  value={amount}
-                  onChange={(event) => setAmount(event.target.value)}
-                  inputMode="decimal"
-                  required
-                  autoComplete="off"
-                  aria-invalid={Boolean(state.fieldErrors?.amount)}
-                />
-                <FieldError>{state.fieldErrors?.amount}</FieldError>
-              </Field>
+            <div className="grid items-start gap-5 sm:grid-cols-2">
+              <AmountField
+                id={`expense-amount-${expense.id}`}
+                value={amount}
+                error={state.fieldErrors?.amount}
+                onChange={setAmount}
+              />
 
               <Field data-invalid={Boolean(state.fieldErrors?.paidByMemberId)}>
                 <FieldLabel htmlFor={`expense-payer-${expense.id}`}>
@@ -261,7 +257,7 @@ function EditExpenseDialog({
             </div>
 
             <ExpenseSplitFields
-              amount={amount}
+              amount={resolvedAmount}
               error={
                 state.fieldErrors?.participantShares ??
                 state.fieldErrors?.splitMode ??
@@ -334,7 +330,7 @@ function DeleteExpenseDialog({
   onOpenChange,
   onSuccess,
   shareToken,
-}: Omit<ExpenseActionsProps, "members"> & {
+}: Omit<ExpenseActionsProps, "members" | "activeMembers"> & {
   onOpenChange: (open: boolean) => void;
   onSuccess: (message: string) => void;
 }) {
@@ -387,9 +383,50 @@ function DeleteExpenseDialog({
   );
 }
 
+function getCopyNotice(
+  expense: ExpenseListItem,
+  activeMembers: Member[],
+) {
+  const active = new Set(activeMembers.map((member) => member.id));
+  const everyoneActive =
+    active.has(expense.paidByMemberId) &&
+    expense.participants.every((participant) =>
+      active.has(participant.memberId),
+    );
+
+  return everyoneActive
+    ? undefined
+    : "Archived members were left off, so check who paid and the split.";
+}
+
+function getCopyValues(expense: ExpenseListItem) {
+  return {
+    title: expense.title,
+    amount: formatCurrencyInput(expense.amountCents),
+    paidByMemberId: expense.paidByMemberId,
+    splitMode: expense.splitMode,
+    participantIds: expense.participants.map(
+      (participant) => participant.memberId,
+    ),
+    participantValues: Object.fromEntries(
+      expense.participants.map((participant) => [
+        participant.memberId,
+        expense.splitMode === "percentage"
+          ? ((participant.percentageBasisPoints ?? 0) / 100).toFixed(2)
+          : formatCurrencyInput(participant.shareCents),
+      ]),
+    ),
+    // Left blank, which saves the copy with today's date.
+    expenseDate: "",
+    notes: expense.notes,
+  };
+}
+
 export function ExpenseActions(props: ExpenseActionsProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [copyOpen, setCopyOpen] = useState(false);
+  const [copyStarted, setCopyStarted] = useState(0);
   const [successMessage, setSuccessMessage] = useState<string>();
 
   function showSuccess(message: string) {
@@ -419,6 +456,15 @@ export function ExpenseActions(props: ExpenseActionsProps) {
               Edit expense
             </DropdownMenuItem>
             <DropdownMenuItem
+              onClick={() => {
+                setCopyStarted((count) => count + 1);
+                setCopyOpen(true);
+              }}
+            >
+              <Copy />
+              Copy expense
+            </DropdownMenuItem>
+            <DropdownMenuItem
               variant="destructive"
               onClick={() => setDeleteOpen(true)}
             >
@@ -439,6 +485,21 @@ export function ExpenseActions(props: ExpenseActionsProps) {
           {...props}
           onOpenChange={setEditOpen}
           onSuccess={showSuccess}
+        />
+      ) : null}
+      {copyStarted > 0 ? (
+        <ExpenseFormDialog
+          // A new key for each copy starts again from the expense's values.
+          key={copyStarted}
+          shareToken={props.shareToken}
+          members={props.activeMembers}
+          open={copyOpen}
+          onOpenChange={setCopyOpen}
+          onAdded={showSuccess}
+          title="Copy expense"
+          description="Change anything that differs, then add it."
+          initialValues={getCopyValues(props.expense)}
+          notice={getCopyNotice(props.expense, props.activeMembers)}
         />
       ) : null}
       {deleteOpen ? (

@@ -62,6 +62,7 @@ import {
 } from "@/components/ui/card";
 import { calculateMemberBalances } from "@/lib/calculations/balances";
 import { simplifySettlements } from "@/lib/calculations/settlements";
+import { getExpenseNameSuggestions } from "@/lib/expenses/name-suggestions";
 import { getGroupAccess } from "@/lib/groups/access";
 import {
   formatGroupActivityEvent,
@@ -541,6 +542,9 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
                 <AddExpenseDialog
                   shareToken={shareToken}
                   members={activeMembers}
+                  nameSuggestions={getExpenseNameSuggestions(
+                    expenses.map((expense) => expense.title),
+                  )}
                 />
               ) : null}
               {permissions.canManageMembers ? (

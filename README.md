@@ -5,17 +5,29 @@ SplitHero is a lightweight expense-splitting application for roommates, friends,
 Accounts remain optional. Public groups use permanent unlisted share-link access,
 while private groups require an authenticated owner, member, or viewer role.
 
+Live app: <https://trysplithero.vercel.app>
+
+## Documentation
+
+Detailed pages live in [`docs/`](docs/README.md): how the system fits together,
+one page per feature, the decision record, the changelog and the runbook. Update
+them in the same pull request as the code they describe.
+
 ## Features
 
 - Create an expense-sharing group with a unique shareable link
 - Add members without requiring email addresses or accounts
 - Rename, archive, restore, and safely remove unused guest members
+- Edit a group's name and description, archive and restore it, or permanently delete it (signed-in owner)
 - Review member-specific balances, expense totals, and payment summaries
 - Record expenses with a payer, participants, date, and optional notes
-- Split expenses equally with deterministic remainder-cent handling
+- Enter expenses quickly: add several in a row, type sums as amounts, copy an expense, reuse earlier names, and pick up unsaved drafts
+- Split expenses equally, by exact amounts, or by percentage, with deterministic remainder-cent handling
+- Edit and delete expenses, with a warning about the effect on balances and recorded payments
+- See recent group activity: who added, changed, or removed what
 - Calculate each member’s current balance using integer cents
 - Generate simplified payment recommendations
-- Record settlement payments and update balances immediately
+- Record full or partial settlement payments and update balances immediately
 - View expense and settlement-payment history
 - Responsive dashboard with loading, empty, error, and invalid-link states
 - Optional email/password accounts with persistent Supabase Auth sessions
@@ -39,7 +51,7 @@ while private groups require an authenticated owner, member, or viewer role.
 
 ### Requirements
 
-- Node.js 20.9 or newer
+- Node.js 20.9 or newer to run the app; 22.18 or newer to run the tests, which import TypeScript files directly
 - npm
 - A Supabase project
 - Supabase CLI, or access to the Supabase SQL Editor
@@ -102,8 +114,14 @@ Open [http://localhost:3000](http://localhost:3000).
   account membership must be required.
 - Anonymous group claiming (Spec 015) is intentionally not implemented. Guest
   groups remain unowned and cannot be claimed through the normal share URL.
-- Expenses support equal splits only.
-- Each group uses a single US-dollar currency format.
+- Guest-created groups have no owner, so they cannot be renamed, made private,
+  archived, deleted, or used to send invitations.
+- Guests are not identified: the activity log shows them as "A guest using the
+  shared link".
+- Every group uses US dollars.
+- The app does not send invitation emails; the owner copies the link.
+- There is no way to revoke an invitation or remove someone's account access once
+  they have accepted.
 - Settlement payments cannot be edited or deleted through the UI.
 - Receipt uploads, notifications, recurring expenses, and payment-provider integrations are not included.
 

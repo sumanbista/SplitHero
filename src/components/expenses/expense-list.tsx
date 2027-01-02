@@ -105,6 +105,9 @@ export function ExpenseList({
                           ),
                       )
                       .map(({ id, name }) => ({ id, name }))}
+                    activeMembers={members
+                      .filter((member) => member.isActive)
+                      .map(({ id, name }) => ({ id, name }))}
                     shareToken={shareToken}
                   />
                 ) : null}
