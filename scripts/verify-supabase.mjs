@@ -75,6 +75,7 @@ const expectedPaths = [
   "/rpc/create_member_with_activity",
   "/rpc/create_group_invitation_with_activity",
   "/rpc/decline_group_invitation_with_activity",
+  "/rpc/revoke_group_invitation_with_activity",
 ];
 
 for (const expectedPath of expectedPaths) {

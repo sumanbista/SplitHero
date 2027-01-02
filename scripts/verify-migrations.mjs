@@ -91,6 +91,7 @@ const serviceRoleFunctions = [
   "remove_unused_member_with_activity",
   "create_group_invitation_with_activity",
   "decline_group_invitation_with_activity",
+  "revoke_group_invitation_with_activity",
 ];
 
 for (const functionName of serviceRoleFunctions) {
