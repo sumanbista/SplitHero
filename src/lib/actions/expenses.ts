@@ -16,7 +16,7 @@ import {
   getRateLimitMessage,
   isRateLimitError,
 } from "@/lib/security/rate-limit";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createActivityClient } from "@/lib/groups/activity-client";
 import {
   createExpenseSchema,
   expenseMutationTargetSchema,
@@ -146,7 +146,7 @@ export async function addExpense(
       scope: access.group.id,
     });
 
-    const supabase = createAdminClient();
+    const supabase = await createActivityClient();
 
     const { data: members, error: membersError } = await supabase
       .from("members")
@@ -295,7 +295,7 @@ export async function updateExpense(
       scope: access.group.id,
     });
 
-    const supabase = createAdminClient();
+    const supabase = await createActivityClient();
     const { data: members, error: membersError } = await supabase
       .from("members")
       .select("id")
@@ -453,7 +453,7 @@ export async function deleteExpense(
       scope: access.group.id,
     });
 
-    const supabase = createAdminClient();
+    const supabase = await createActivityClient();
     const { data: result, error: transactionError } = await supabase.rpc(
       "delete_expense",
       {

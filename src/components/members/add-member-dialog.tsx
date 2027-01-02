@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Plus } from "lucide-react";
 
+import { GuestNameField } from "@/components/groups/guest-name";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -90,6 +91,7 @@ export function AddMemberDialog({ shareToken }: AddMemberDialogProps) {
                   <AlertDescription>{state.formError}</AlertDescription>
                 </Alert>
               ) : null}
+              <GuestNameField />
               <DialogFooter>
                 <Button type="submit" disabled={pending}>
                   {pending ? "Adding member…" : "Add member"}

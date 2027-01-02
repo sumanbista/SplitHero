@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Archive, RotateCcw, Settings2, Trash2, Users } from "lucide-react";
 
 import { MemberAvatar } from "@/components/members/member-avatar";
+import { GuestNameField } from "@/components/groups/guest-name";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -159,6 +160,7 @@ function MemberManager({
         ) : null}
         {canManage ? (
           <>
+            <GuestNameField />
             <form action={formAction}>
               <input type="hidden" name="intent" value="rename" />
               <input type="hidden" name="memberId" value={member.id} />

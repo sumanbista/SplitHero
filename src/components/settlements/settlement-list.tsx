@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { ArrowRight, CircleCheck, HandCoins } from "lucide-react";
 
+import { GuestNameField } from "@/components/groups/guest-name";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -173,6 +174,7 @@ function SettlementPaymentForm({
             </Alert>
           ) : null}
 
+          <GuestNameField className="mt-4" />
           <DialogFooter className="mt-4">
             <DialogClose render={<Button type="button" variant="outline" />}>
               Cancel

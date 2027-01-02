@@ -4,7 +4,7 @@ import "server-only";
 
 import { revalidatePath } from "next/cache";
 
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createActivityClient } from "@/lib/groups/activity-client";
 import { getGroupAccess } from "@/lib/groups/access";
 import {
   enforceRateLimit,
@@ -84,7 +84,7 @@ export async function addMember(
       scope: access.group.id,
     });
 
-    const supabase = createAdminClient();
+    const supabase = await createActivityClient();
 
     const { data: existingMembers, error: memberLookupError } = await supabase
       .from("members")
@@ -202,7 +202,7 @@ export async function mutateMember(
       scope: access.group.id,
     });
 
-    const supabase = createAdminClient();
+    const supabase = await createActivityClient();
     let result: string | null = null;
     let error: { code?: string } | null = null;
 

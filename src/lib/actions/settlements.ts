@@ -12,7 +12,7 @@ import {
   getRateLimitMessage,
   isRateLimitError,
 } from "@/lib/security/rate-limit";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createActivityClient } from "@/lib/groups/activity-client";
 import { memberGroupTokenSchema } from "@/lib/validations/member";
 import { recordSettlementSchema } from "@/lib/validations/settlement";
 
@@ -60,7 +60,7 @@ export async function recordSettlementPayment(
       scope: access.group.id,
     });
 
-    const supabase = createAdminClient();
+    const supabase = await createActivityClient();
 
     const [membersResult, expensesResult, paymentsResult] = await Promise.all([
       supabase
