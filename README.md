@@ -115,8 +115,8 @@ Open [http://localhost:3000](http://localhost:3000).
   groups remain unowned and cannot be claimed through the normal share URL.
 - Guest-created groups have no owner, so they cannot be renamed, made private,
   archived, deleted, or used to send invitations.
-- Guests are not identified: the activity log shows them as "A guest using the
-  shared link".
+- Guest names in the activity log are optional and self-entered, so they are not
+  proof of who did something.
 - Every group uses US dollars.
 - The app does not send invitation emails; the owner copies the link.
 - There is no way to revoke an invitation or remove someone's account access once

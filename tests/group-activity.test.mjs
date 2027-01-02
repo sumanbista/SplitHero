@@ -64,6 +64,23 @@ test("formats a share-only expense edit", () => {
   assert.equal(activity.details, "Split changed");
 });
 
+test("does not call a new amount a split change", () => {
+  const activity = formatGroupActivityEvent({
+    id: "amount-edit",
+    actorName: "Sam (guest)",
+    eventType: "expense.updated",
+    metadata: {
+      changes: ["amount", "split"],
+      title: "Dinner",
+      previousAmountCents: 4500,
+      amountCents: 6000,
+    },
+    createdAt: "2026-07-22T12:00:00.000Z",
+  });
+
+  assert.equal(activity.details, "Amount: $45.00 → $60.00 · Shares updated");
+});
+
 test("formats member lifecycle snapshots", () => {
   const renamed = formatGroupActivityEvent({
     id: "3",

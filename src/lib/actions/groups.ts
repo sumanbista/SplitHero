@@ -13,6 +13,7 @@ import {
   getRateLimitMessage,
   isRateLimitError,
 } from "@/lib/security/rate-limit";
+import { createActivityClient } from "@/lib/groups/activity-client";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateShareToken } from "@/lib/utils/share-token";
 import {
@@ -77,7 +78,7 @@ export async function createGroup(
     // same unowned public group supported by guest mode.
     const user = await getCurrentUser();
     await enforceRateLimit({ action: "group.create", userId: user?.id });
-    const supabase = createAdminClient();
+    const supabase = await createActivityClient();
 
     for (let attempt = 0; attempt < MAX_TOKEN_ATTEMPTS; attempt += 1) {
       const candidate = generateShareToken();

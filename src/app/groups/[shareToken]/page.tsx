@@ -15,6 +15,7 @@ import {
   Users,
   Activity as ActivityIcon,
 } from "lucide-react";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { AppLogo } from "@/components/layout/app-logo";
@@ -29,6 +30,10 @@ import {
   BalanceList,
   type BalanceListItem,
 } from "@/components/groups/balance-list";
+import {
+  GuestNameProvider,
+  GuestNameStatus,
+} from "@/components/groups/guest-name";
 import { GroupSummary } from "@/components/groups/group-summary";
 import { GroupDashboard } from "@/components/groups/group-dashboard";
 import {
@@ -68,6 +73,10 @@ import {
   type GroupActivityEventType,
 } from "@/lib/group-activity";
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  cleanGuestName,
+  GUEST_NAME_COOKIE,
+} from "@/lib/groups/guest-name";
 import { cn } from "@/lib/utils";
 import { getMemberDisplayName } from "@/lib/utils/member";
 
@@ -470,239 +479,253 @@ export default async function GroupPage({ params, searchParams }: GroupPageProps
     content: <ShareGroupButton />,
   });
 
+  const isGuest =
+    !user && (permissions.canContribute || permissions.canManageMembers);
+  const savedGuestName = (await cookies()).get(GUEST_NAME_COOKIE)?.value;
+
   return (
-    <div className="min-h-dvh">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-6 sm:px-8">
-        <AppLogo href={user ? "/dashboard" : "/"} showMark />
-        <nav aria-label="Account navigation" className="flex items-center gap-1 sm:gap-3">
-          <SessionNavigation user={user} />
-        </nav>
-      </header>
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 pt-4 pb-20 sm:gap-8 sm:px-8 sm:pt-12">
-        {user ? (
-          <Link
-            href="/dashboard"
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "lg" }),
-              "-ml-2 w-fit",
-            )}
-          >
-            <ArrowLeft data-icon="inline-start" aria-hidden="true" />
-            Back to groups
-          </Link>
-        ) : null}
-        {pageState.invitation === "accepted" ? (
-          <Alert className="border-primary/25 bg-primary-soft/40">
-            <AlertDescription className="text-foreground">
-              Invitation accepted. This group is now connected to your dashboard.
-            </AlertDescription>
-          </Alert>
-        ) : null}
-        <section className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="flex items-center gap-2 text-sm font-semibold text-primary">
-              {isArchived ? (
-                <>
-                  <Archive className="size-4" aria-hidden="true" />
-                  Archived ·
-                </>
-              ) : null}
-              {group.accessMode === "private" ? (
-                <LockKeyhole className="size-4" aria-hidden="true" />
-              ) : (
-                <Link2 className="size-4" aria-hidden="true" />
-              )}
-              {group.accessMode === "private" ? "Private group" : "Public share-link group"}
-            </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-5xl">
-              {group.name}
-            </h1>
-            {group.description ? (
-              <p className="mt-3 max-w-2xl whitespace-pre-wrap text-base leading-7 text-muted-foreground">
-                {group.description}
-              </p>
-            ) : null}
-            <p className="mt-3 text-muted-foreground">
-              {activeMembers.length === 0
-                ? "Start by adding everyone in the group."
-                : `${activeMembers.length} active ${activeMembers.length === 1 ? "member" : "members"}`}
-            </p>
-          </div>
-          {permissions.canContribute || permissions.canManageMembers ? (
-            <div
+    <GuestNameProvider
+      isGuest={isGuest}
+      savedName={
+        savedGuestName === undefined
+          ? undefined
+          : cleanGuestName(savedGuestName)
+      }
+    >
+      <div className="min-h-dvh">
+        <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-6 sm:px-8">
+          <AppLogo href={user ? "/dashboard" : "/"} showMark />
+          <nav aria-label="Account navigation" className="flex items-center gap-1 sm:gap-3">
+            <SessionNavigation user={user} />
+          </nav>
+        </header>
+        <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 pt-4 pb-20 sm:gap-8 sm:px-8 sm:pt-12">
+          {user ? (
+            <Link
+              href="/dashboard"
               className={cn(
-                "fixed inset-x-0 bottom-0 z-20 grid gap-2 border-t bg-card/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(23,33,29,0.08)] backdrop-blur-sm [&_[data-slot=button]]:h-12 [&_[data-slot=button]]:w-full [&_[data-slot=button]]:text-sm sm:static sm:flex sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none sm:[&_[data-slot=button]]:h-9 sm:[&_[data-slot=button]]:w-auto",
-                permissions.canContribute && permissions.canManageMembers
-                  ? "grid-cols-2"
-                  : "grid-cols-1",
+                buttonVariants({ variant: "ghost", size: "lg" }),
+                "-ml-2 w-fit",
               )}
             >
-              {permissions.canContribute ? (
-                <AddExpenseDialog
-                  shareToken={shareToken}
-                  members={activeMembers}
-                />
-              ) : null}
-              {permissions.canManageMembers ? (
-                <AddMemberDialog shareToken={shareToken} />
-              ) : null}
-            </div>
+              <ArrowLeft data-icon="inline-start" aria-hidden="true" />
+              Back to groups
+            </Link>
           ) : null}
-        </section>
-
-        {isArchived ? (
-          <Alert className="border-primary/25 bg-primary-soft/40">
-            <Archive aria-hidden="true" />
-            <AlertTitle>This group is archived</AlertTitle>
-            <AlertDescription className="text-foreground">
-              Its members, expenses, balances, settlements, invitations, and
-              activity are preserved, but the group is read-only until its
-              owner restores it.
-            </AlertDescription>
-          </Alert>
-        ) : !permissions.canContribute ? (
-          <Alert className="border-primary/25 bg-primary-soft/40">
-            <AlertDescription className="text-foreground">
-              You have viewer access. You can review members, expenses, balances,
-              and payment history, but you can’t change this group.
-            </AlertDescription>
-          </Alert>
-        ) : role === "member" && group.accessMode === "private" ? (
-          <Alert className="border-primary/25 bg-primary-soft/40">
-            <AlertDescription className="text-foreground">
-              You’re a group member. You can add expenses and record payments;
-              the owner manages people and access settings.
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
-        <GroupDashboard
-          hasActions={permissions.canContribute || permissions.canManageMembers}
-          overview={
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-              <div className="flex min-w-0 flex-col gap-8">
-                <GroupSummary
-                  totalSpentCents={totalSpentCents}
-                  memberCount={activeMembers.length}
-                  expenseCount={expenses.length}
-                  settlementCount={settlements.length}
-                />
-
-                <DashboardSection
-                  id="settlements-title"
-                  title="Settle up"
-                  description="Recommended payments to settle the group."
-                  icon={<HandCoins aria-hidden="true" />}
-                >
-                  <SettlementList
+          {pageState.invitation === "accepted" ? (
+            <Alert className="border-primary/25 bg-primary-soft/40">
+              <AlertDescription className="text-foreground">
+                Invitation accepted. This group is now connected to your dashboard.
+              </AlertDescription>
+            </Alert>
+          ) : null}
+          <section className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="flex items-center gap-2 text-sm font-semibold text-primary">
+                {isArchived ? (
+                  <>
+                    <Archive className="size-4" aria-hidden="true" />
+                    Archived ·
+                  </>
+                ) : null}
+                {group.accessMode === "private" ? (
+                  <LockKeyhole className="size-4" aria-hidden="true" />
+                ) : (
+                  <Link2 className="size-4" aria-hidden="true" />
+                )}
+                {group.accessMode === "private" ? "Private group" : "Public share-link group"}
+              </p>
+              <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-5xl">
+                {group.name}
+              </h1>
+              {group.description ? (
+                <p className="mt-3 max-w-2xl whitespace-pre-wrap text-base leading-7 text-muted-foreground">
+                  {group.description}
+                </p>
+              ) : null}
+              <p className="mt-3 text-muted-foreground">
+                {activeMembers.length === 0
+                  ? "Start by adding everyone in the group."
+                  : `${activeMembers.length} active ${activeMembers.length === 1 ? "member" : "members"}`}
+              </p>
+              <GuestNameStatus />
+            </div>
+            {permissions.canContribute || permissions.canManageMembers ? (
+              <div
+                className={cn(
+                  "fixed inset-x-0 bottom-0 z-20 grid gap-2 border-t bg-card/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(23,33,29,0.08)] backdrop-blur-sm [&_[data-slot=button]]:h-12 [&_[data-slot=button]]:w-full [&_[data-slot=button]]:text-sm sm:static sm:flex sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none sm:[&_[data-slot=button]]:h-9 sm:[&_[data-slot=button]]:w-auto",
+                  permissions.canContribute && permissions.canManageMembers
+                    ? "grid-cols-2"
+                    : "grid-cols-1",
+                )}
+              >
+                {permissions.canContribute ? (
+                  <AddExpenseDialog
                     shareToken={shareToken}
-                    settlements={settlements}
-                    hasExpenses={expenses.length > 0}
-                    canRecord={permissions.canContribute}
+                    members={activeMembers}
                   />
-                </DashboardSection>
+                ) : null}
+                {permissions.canManageMembers ? (
+                  <AddMemberDialog shareToken={shareToken} />
+                ) : null}
+              </div>
+            ) : null}
+          </section>
 
+          {isArchived ? (
+            <Alert className="border-primary/25 bg-primary-soft/40">
+              <Archive aria-hidden="true" />
+              <AlertTitle>This group is archived</AlertTitle>
+              <AlertDescription className="text-foreground">
+                Its members, expenses, balances, settlements, invitations, and
+                activity are preserved, but the group is read-only until its
+                owner restores it.
+              </AlertDescription>
+            </Alert>
+          ) : !permissions.canContribute ? (
+            <Alert className="border-primary/25 bg-primary-soft/40">
+              <AlertDescription className="text-foreground">
+                You have viewer access. You can review members, expenses, balances,
+                and payment history, but you can’t change this group.
+              </AlertDescription>
+            </Alert>
+          ) : role === "member" && group.accessMode === "private" ? (
+            <Alert className="border-primary/25 bg-primary-soft/40">
+              <AlertDescription className="text-foreground">
+                You’re a group member. You can add expenses and record payments;
+                the owner manages people and access settings.
+              </AlertDescription>
+            </Alert>
+          ) : null}
+
+          <GroupDashboard
+            hasActions={permissions.canContribute || permissions.canManageMembers}
+            overview={
+              <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                <div className="flex min-w-0 flex-col gap-8">
+                  <GroupSummary
+                    totalSpentCents={totalSpentCents}
+                    memberCount={activeMembers.length}
+                    expenseCount={expenses.length}
+                    settlementCount={settlements.length}
+                  />
+
+                  <DashboardSection
+                    id="settlements-title"
+                    title="Settle up"
+                    description="Recommended payments to settle the group."
+                    icon={<HandCoins aria-hidden="true" />}
+                  >
+                    <SettlementList
+                      shareToken={shareToken}
+                      settlements={settlements}
+                      hasExpenses={expenses.length > 0}
+                      canRecord={permissions.canContribute}
+                    />
+                  </DashboardSection>
+
+                  <DashboardSection
+                    id="balances-title"
+                    title="Balances"
+                    description="What each person owes or gets back."
+                    icon={<Scale aria-hidden="true" />}
+                  >
+                    <BalanceList
+                      balances={balances}
+                      hasExpenses={expenses.length > 0}
+                    />
+                  </DashboardSection>
+                </div>
+
+                <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-20 lg:self-start">
+                  <Card>
+                    <CardHeader>
+                      <div className="flex items-center gap-3">
+                        <span className="flex size-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                          <Users className="size-5" />
+                        </span>
+                        <div>
+                          <CardTitle>Members</CardTitle>
+                          <CardDescription>Everyone in this group.</CardDescription>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <MemberList
+                        members={memberSummaries}
+                        shareToken={shareToken}
+                        canManage={
+                          permissions.canRenameMembers &&
+                          permissions.canArchiveMembers &&
+                          permissions.canRemoveMembers
+                        }
+                      />
+                    </CardContent>
+                  </Card>
+                  <GroupSettingsPanel items={groupSettingsItems} />
+                </aside>
+              </div>
+            }
+            expenses={
+              <div className="mx-auto max-w-3xl">
                 <DashboardSection
-                  id="balances-title"
-                  title="Balances"
-                  description="What each person owes or gets back."
-                  icon={<Scale aria-hidden="true" />}
+                  id="expenses-title"
+                  title="Expenses"
+                  description="Shared costs recorded by this group."
+                  icon={<ReceiptText aria-hidden="true" />}
                 >
-                  <BalanceList
-                    balances={balances}
-                    hasExpenses={expenses.length > 0}
+                  <ExpenseList
+                    expenses={expenses}
+                    hasMembers={activeMembers.length > 0}
+                    hasSettlementPayments={settlementPaymentRows.length > 0}
+                    members={displayedMembers.map((member) => ({
+                      id: member.id,
+                      name: member.name,
+                      isActive: member.is_active,
+                    }))}
+                    canManageExpenses={
+                      permissions.canEditExpenses && permissions.canDeleteExpenses
+                    }
+                    shareToken={shareToken}
                   />
                 </DashboardSection>
               </div>
-
-              <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-20 lg:self-start">
-                <Card>
-                  <CardHeader>
-                    <div className="flex items-center gap-3">
-                      <span className="flex size-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                        <Users className="size-5" />
-                      </span>
-                      <div>
-                        <CardTitle>Members</CardTitle>
-                        <CardDescription>Everyone in this group.</CardDescription>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <MemberList
-                      members={memberSummaries}
-                      shareToken={shareToken}
-                      canManage={
-                        permissions.canRenameMembers &&
-                        permissions.canArchiveMembers &&
-                        permissions.canRemoveMembers
-                      }
-                    />
-                  </CardContent>
-                </Card>
-                <GroupSettingsPanel items={groupSettingsItems} />
-              </aside>
-            </div>
-          }
-          expenses={
-            <div className="mx-auto max-w-3xl">
-              <DashboardSection
-                id="expenses-title"
-                title="Expenses"
-                description="Shared costs recorded by this group."
-                icon={<ReceiptText aria-hidden="true" />}
-              >
-                <ExpenseList
-                  expenses={expenses}
-                  hasMembers={activeMembers.length > 0}
-                  hasSettlementPayments={settlementPaymentRows.length > 0}
-                  members={displayedMembers.map((member) => ({
-                    id: member.id,
-                    name: member.name,
-                    isActive: member.is_active,
-                  }))}
-                  canManageExpenses={
-                    permissions.canEditExpenses && permissions.canDeleteExpenses
-                  }
-                  shareToken={shareToken}
-                />
-              </DashboardSection>
-            </div>
-          }
-          activity={
-            <div className="mx-auto max-w-3xl">
-              <DashboardSection
-                id="activity-title"
-                title="Recent activity"
-                description="Important changes made within this group."
-                icon={<ActivityIcon aria-hidden="true" />}
-              >
-                <Card>
-                  <CardContent>
-                    <GroupActivityList activities={activities} />
-                  </CardContent>
-                </Card>
-              </DashboardSection>
-            </div>
-          }
-          payments={
-            <div className="mx-auto max-w-3xl">
-              <DashboardSection
-                id="payment-history-title"
-                title="Payment history"
-                description="Settlement payments recorded by this group."
-                icon={<History aria-hidden="true" />}
-              >
-                <Card>
-                  <CardContent>
-                    <SettlementHistory payments={settlementHistory} />
-                  </CardContent>
-                </Card>
-              </DashboardSection>
-            </div>
-          }
-        />
-      </main>
-    </div>
+            }
+            activity={
+              <div className="mx-auto max-w-3xl">
+                <DashboardSection
+                  id="activity-title"
+                  title="Recent activity"
+                  description="Important changes made within this group."
+                  icon={<ActivityIcon aria-hidden="true" />}
+                >
+                  <Card>
+                    <CardContent>
+                      <GroupActivityList activities={activities} />
+                    </CardContent>
+                  </Card>
+                </DashboardSection>
+              </div>
+            }
+            payments={
+              <div className="mx-auto max-w-3xl">
+                <DashboardSection
+                  id="payment-history-title"
+                  title="Payment history"
+                  description="Settlement payments recorded by this group."
+                  icon={<History aria-hidden="true" />}
+                >
+                  <Card>
+                    <CardContent>
+                      <SettlementHistory payments={settlementHistory} />
+                    </CardContent>
+                  </Card>
+                </DashboardSection>
+              </div>
+            }
+          />
+        </main>
+      </div>
+    </GuestNameProvider>
   );
 }

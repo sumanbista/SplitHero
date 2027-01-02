@@ -20,6 +20,11 @@ rollout could still create equal splits.
 
 Entries store the actor's name at the time, and the database blocks edits.
 
+## 2027-01-02: Guest names are self-entered and optional
+
+Guests can be named in the activity log without signing in. The name is stored in
+a browser cookie and marked "(guest)", because it is not verified.
+
 ## 2026-07-17: Server Actions are the only write path
 
 Browser roles have no write grants (except their own profile), so validation,

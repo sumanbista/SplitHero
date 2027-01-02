@@ -6,6 +6,7 @@ import { CheckCircle2, MoreHorizontal, Pencil, Trash2, TriangleAlert } from "luc
 import {
   ExpenseSplitFields,
 } from "@/components/expenses/expense-split-fields";
+import { GuestNameField } from "@/components/groups/guest-name";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -313,6 +314,7 @@ function EditExpenseDialog({
               </Alert>
             ) : null}
 
+            <GuestNameField />
             <DialogFooter>
               <DialogClose render={<Button type="button" variant="outline" />}>
                 Cancel
@@ -372,6 +374,7 @@ function DeleteExpenseDialog({
             name="expectedUpdatedAt"
             value={expense.updatedAt}
           />
+          <GuestNameField />
           <DialogFooter>
             <DialogClose render={<Button type="button" variant="outline" />}>
               Cancel

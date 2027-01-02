@@ -6,6 +6,7 @@ import { CheckCircle2, Plus } from "lucide-react";
 import {
   ExpenseSplitFields,
 } from "@/components/expenses/expense-split-fields";
+import { GuestNameField } from "@/components/groups/guest-name";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -229,6 +230,7 @@ export function AddExpenseDialog({
                 </Alert>
               ) : null}
 
+              <GuestNameField />
               <DialogFooter>
                 <Button type="submit" disabled={pending}>
                   {pending ? "Adding expense…" : "Add expense"}
